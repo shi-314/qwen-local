@@ -3,11 +3,23 @@
 | Task | Model | Runtime |
 | --- | --- | --- |
 | Chat, coding and image input | [Qwen4-35B-A3B](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/main/UD-IQ2_XXS), UD-IQ2_XXS with the F16 vision projector | llama.cpp 1.2.0 (build 13368) |
-| Text to image | [Qwen-Image-2.1-Turbo](https://huggingface.co/Qwen/Qwen-Image-2.1-Turbo) | MFLUX 0.25.0 with MLX |
+| Text to image | [Qwen-Image-2.1-Turbo Q4](https://huggingface.co/mflux-community/qwen-image-2-1-turbo-mflux-q4) | MFLUX 0.25.0 with MLX |
 
 Reference hardware is an M4 MacBook Air with 24 GB of unified memory.
-Run one model at a time on this configuration. Allow 25 GB of disk space for
-Qwen4 and another 35 GB for image generation, plus space for dependencies and swap.
+Run one model at a time on this configuration.
+
+## Model downloads
+
+| Command | Files downloaded on first use | Approx. size |
+| --- | --- | ---: |
+| `make download` | Qwen4 GGUF shards (11.88 GB and 11.52 GB) and F16 vision projector (0.90 GB) | 24.30 GB |
+| `make image PROMPT='…'` or `./generate-image.sh '…'` | Qwen-Image-2.1-Turbo Q4, downloaded directly in 4-bit format | 9.95 GB |
+| `make start`, `make run`, `make restart`, `make verify` | Use existing Qwen4 files in `models/` | 0 GB |
+| `make status`, `make logs`, `make stop` | No model files required | 0 GB |
+
+Both models together take about **34.25 GB**, excluding tools, Python
+dependencies, generated images and swap. Repeated runs reuse complete local
+files. Image generation works independently of `make download`.
 
 ## Qwen4
 
@@ -75,11 +87,11 @@ open images
 ```
 
 The first run sets up Python 3.12 and [MFLUX 0.25.0](https://pypi.org/project/mflux/0.25.0/)
-through `uvx` and downloads the Turbo weights to the Hugging Face cache.
+through `uvx`. MFLUX stores the Q4 weights in the Hugging Face cache
+(`~/.cache/huggingface/hub/` by default). Clearing this cache triggers a new download.
 The model uses the [Qwen Research License](https://huggingface.co/Qwen/Qwen-Image-2.1-Turbo/blob/main/LICENSE).
 
 Each run writes a 1024 × 1024 PNG to `images/` using eight steps.
-Generation took 3–3½ minutes per image on the reference Mac.
 PNGs may include the prompt in their metadata.
 
 For prompts containing dollar signs or other Make syntax, call the script directly.

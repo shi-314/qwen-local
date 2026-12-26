@@ -1,0 +1,22 @@
+# Local weights, downloads, generated files and machine-specific state
+/models
+/images
+/.cache
+/.venv*
+/.env*
+/.server.pid
+/server.log*
+/.opencode/
+*.gguf
+*.safetensors
+*.ckpt
+*.bin
+*.pt
+*.pth
+*.part
+*.bundle
+*.png
+*.jpg
+*.webp
+__pycache__/
+.DS_Store
